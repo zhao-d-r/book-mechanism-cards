@@ -1,0 +1,59 @@
+{
+  "book": {
+    "title": "Evals for AI Engineers",
+    "title_cn": "AI 工程师评测指南",
+    "subtitle": "Evals for AI Engineers · Shreya Shankar & Hamel Husain",
+    "author": "Shreya Shankar & Hamel Husain",
+    "author_short": "Shankar & Husain",
+    "eyebrow": "AI 工程评测 · 机制卡",
+    "badge_char": "评",
+    "footer_left": "AI 工程评测 · 示范样卡",
+    "hub_filename": "《样卡演示》学习卡片与阅读版.html"
+  },
+  "cards": [
+    {
+      "id": "card05b",
+      "code": "05B",
+      "is_overview": false,
+      "part": "Part III · 衡量",
+      "chapter_label": "第五章（下）",
+      "title": "偏差校正与置信区间",
+      "subtitle_en": "Rogan-Gladen Correction, Bootstrap & Group",
+      "source_label": "第 5 章（下）",
+      "png_name": "第05章B-偏差校正与置信区间决策.png",
+      "thesis": "不完美的裁判仍能算出无偏真实通过率，代价是置信区间变宽——用 95% CI 下界拍板上线，提 TPR 缩区间收益最大",
+      "hero_lead": "裁判几乎不可能做到 100% 准确，把它的原始通过率 <code>p_obs</code> 直接拿去汇报必然失真。本卡深挖第 5 章最硬核的统计工具箱：用 <span class='hl'>Rogan-Gladen (1978) 公式</span>校正裁判偏差、重绘原书 <span class='hl'>图 5-3 / 5-4 敏感度曲线</span>揭示为何优先拉高 TPR、拆解 <code>judgy</code> 20,000 次 Bootstrap 置信区间上线博弈与多候选组级指标。",
+      "core_label": "核心 · Rogan-Gladen 纠偏 × Bootstrap 流程",
+      "core_box": "<span class='k'>偏差校正点估计</span>：<br><span class='indent'><code>θ̂ = clip((p_obs + TNR - 1) / (TPR + TNR - 1), 0, 1)</code></span><span class='indent'>• 数值熔断：分母 <code>TPR + TNR - 1 &lt; 0.05</code> 报错禁算（近随机猜）</span><span class='k'>Bootstrap 95% CI（开源库 <code>judgy</code>，仅依赖 numpy）</span>：<br><span class='indent'>从 Test 集 N 对 <code>(y, ŷ)</code> 有放回重抽 <code>B = 20,000</code> 次 → 取 <strong>2.5% 与 97.5% 分位数</strong></span>",
+      "example_bar": "<strong>思想实验与上线拍板：</strong>① 设 Test 50 Pass + 50 Fail、生产 <code>m=1000</code>、真实 <code>θ=80%</code>：若 <code>TPR=50%, TNR=100%</code>，原始仅 40%，公式纠回 80%（CI 宽达 61%–100%）；② 门槛 0.85，测得 <code>θ̂=0.87, CI=[0.81, 0.93]</code> → 高风险功能因下界 0.81 &lt; 0.85 不得直接发！",
+      "steps": [
+        {
+          "name": "四步流水线",
+          "sub": "按书中图 5-2 重画",
+          "body": "<div class='fig-wrap'><svg viewBox='0 0 410 52' width='410' height='52' xmlns='http://www.w3.org/2000/svg'><defs><marker id='arEx1' viewBox='0 0 8 8' refX='7' refY='4' markerWidth='5' markerHeight='5' orient='auto'><path d='M0,1 L7,4 L0,7 Z' fill='#b6533f'/></marker></defs><rect x='4' y='6' width='92' height='38' rx='6' fill='#edf1f4' stroke='#2f5d7c' stroke-width='1.1'/><text x='50' y='21' text-anchor='middle' font-size='9' font-weight='700' fill='#292621'>Step 1 测裁判</text><text x='50' y='34' text-anchor='middle' font-size='8.2' fill='#5c564c'>Test 算 TPR, TNR</text><line x1='96' y1='25' x2='106' y2='25' stroke='#b6533f' stroke-width='1.2' marker-end='url(#arEx1)'/><rect x='108' y='6' width='92' height='38' rx='6' fill='#f6eae4' stroke='#b6533f' stroke-width='1.1'/><text x='154' y='21' text-anchor='middle' font-size='9' font-weight='700' fill='#292621'>Step 2 原始观测</text><text x='154' y='34' text-anchor='middle' font-size='8.2' fill='#5c564c'>生产 p_obs = k/m</text><line x1='200' y1='25' x2='210' y2='25' stroke='#b6533f' stroke-width='1.2' marker-end='url(#arEx1)'/><rect x='212' y='6' width='92' height='38' rx='6' fill='#ecf2ec' stroke='#3f6f52' stroke-width='1.1'/><text x='258' y='21' text-anchor='middle' font-size='9' font-weight='700' fill='#292621'>Step 3 偏差校正</text><text x='258' y='34' text-anchor='middle' font-size='8.2' fill='#5c564c'>Rogan-Gladen θ̂</text><line x1='304' y1='25' x2='314' y2='25' stroke='#b6533f' stroke-width='1.2' marker-end='url(#arEx1)'/><rect x='316' y='6' width='90' height='38' rx='6' fill='#f2eee6' stroke='#9b6b28' stroke-width='1.1'/><text x='361' y='21' text-anchor='middle' font-size='9' font-weight='700' fill='#292621'>Step 4 置信区间</text><text x='361' y='34' text-anchor='middle' font-size='8.2' fill='#5c564c'>Bootstrap 95% CI</text></svg></div><table class='mini-table'><thead><tr><th style='width:52px'>TPR</th><th style='width:52px'>TNR</th><th>校正估计与区间特征（原书表 5-4）</th></tr></thead><tbody><tr><td class='tag-good'>&gt;0.85</td><td class='tag-good'>&gt;0.85</td><td>校正精准、区间紧凑，可直接支撑上线拍板</td></tr><tr><td class='tag-good'>&gt;0.85</td><td class='tag-bad'>&lt;0.70</td><td>θ̂ 向下拉回（剔除假阳性虚高）；CI 温和变宽</td></tr><tr><td class='tag-bad'>&lt;0.70</td><td class='tag-good'>&gt;0.85</td><td>θ̂ 向上抬升（补回漏杀真通过）；<strong>CI 剧烈膨胀</strong></td></tr><tr><td class='tag-bad'>&lt;0.70</td><td class='tag-bad'>&lt;0.70</td><td>区间宽到无法做任何决策，必先改进裁判</td></tr></tbody></table>",
+          "point": "偏差校正把「裁判系统性偏松或偏严」彻底剥离出来：哪怕裁判只有 50% TPR 或 TNR，校正点估计依然对准真实值，代价是 95% CI 会变宽。"
+        },
+        {
+          "name": "敏感度曲线",
+          "sub": "图 5-3 / 5-4 对照",
+          "body": "<div class='fig-wrap'><svg viewBox='0 0 410 128' width='410' height='128' xmlns='http://www.w3.org/2000/svg'><rect x='4' y='4' width='196' height='106' rx='6' fill='#fffdf7' stroke='#dfd7c7'/><text x='102' y='17' text-anchor='middle' font-size='8.8' font-weight='700' fill='#2f5d7c'>图 5-3：固定 TNR=100%，变 TPR</text><line x1='28' y1='24' x2='28' y2='92' stroke='#8a8175' stroke-width='0.9'/><line x1='28' y1='92' x2='190' y2='92' stroke='#8a8175' stroke-width='0.9'/><polygon points='32,25 80,25 130,30 186,39 130,46 80,50 32,55' fill='#d8e7f0' opacity='0.85'/><line x1='28' y1='39' x2='190' y2='39' stroke='#292621' stroke-width='1' stroke-dasharray='3,2'/><polyline points='32,39 70,38 110,40 150,39 186,39' fill='none' stroke='#2f5d7c' stroke-width='1.6'/><circle cx='34' cy='68' r='2.6' fill='#b6533f'/><circle cx='72' cy='60' r='2.6' fill='#b6533f'/><circle cx='110' cy='53' r='2.6' fill='#b6533f'/><circle cx='148' cy='46' r='2.6' fill='#b6533f'/><circle cx='186' cy='39' r='2.6' fill='#b6533f'/><text x='118' y='84' font-size='7.6' fill='#b6533f'>CI 极宽 (61–100%)</text><rect x='210' y='4' width='196' height='106' rx='6' fill='#fffdf7' stroke='#dfd7c7'/><text x='308' y='17' text-anchor='middle' font-size='8.8' font-weight='700' fill='#3f6f52'>图 5-4：固定 TPR=100%，变 TNR</text><line x1='234' y1='24' x2='234' y2='92' stroke='#8a8175' stroke-width='0.9'/><line x1='234' y1='92' x2='396' y2='92' stroke='#8a8175' stroke-width='0.9'/><polygon points='238,35 314,36 392,39 314,42 238,44' fill='#d9eadf' opacity='0.9'/><line x1='234' y1='39' x2='396' y2='39' stroke='#292621' stroke-width='1' stroke-dasharray='3,2'/><polyline points='238,39 276,39 314,40 354,39 392,39' fill='none' stroke='#3f6f52' stroke-width='1.6'/><circle cx='240' cy='32' r='2.6' fill='#b6533f'/><circle cx='278' cy='34' r='2.6' fill='#b6533f'/><circle cx='316' cy='35' r='2.6' fill='#b6533f'/><circle cx='354' cy='37' r='2.6' fill='#b6533f'/><circle cx='392' cy='39' r='2.6' fill='#b6533f'/><text x='320' y='84' text-anchor='middle' font-size='7.6' fill='#3f6f52'>CI 较温和 (74–85%)</text><line x1='48' y1='120' x2='64' y2='120' stroke='#292621' stroke-dasharray='3,2'/><text x='68' y='123' font-size='7.8' fill='#464139'>真 θ=80%</text><circle cx='132' cy='120' r='2.6' fill='#b6533f'/><text x='139' y='123' font-size='7.8' fill='#b6533f'>原始观测 k/m</text><line x1='218' y1='120' x2='234' y2='120' stroke='#2f5d7c' stroke-width='1.6'/><text x='238' y='123' font-size='7.8' fill='#2f5d7c'>校正值 θ̂</text><rect x='304' y='116' width='14' height='8' rx='2' fill='#d8e7f0'/><text x='322' y='123' font-size='7.8' fill='#464139'>95% 置信区间</text></svg></div><div class='body-note'><strong>数学根因：</strong>TNR=1 时退化为 <code>θ̂ = p_obs / TPR</code>；TPR 越低，抽样抖动越会被 <code>1/TPR</code> 放大，因此<strong>优先提 TPR 缩区间收益最大</strong>。</div>",
+          "point": "对比图 5-3 与 5-4 就能一眼看清：裁判误差主要放大不确定性而非偏移校正均值；若置信区间太宽，优先攻克假阴性（提升 TPR）或扩充 Test 集最有效。"
+        },
+        {
+          "name": "上线拍板",
+          "sub": "用 CI 下界管风险",
+          "body": "<div class='kv-list'><div class='kv-item wide-key'><span class='kv-key'>实战算例</span><span class='kv-val'>上线门槛 <strong>0.85</strong>，测得 <code>θ̂ = 0.87</code>、95% CI = <strong>[0.81, 0.93]</strong>——虽点估计超标，但真实表现有显著概率低至 0.81！</span></div><div class='kv-item wide-key'><span class='kv-key blue'>分层拍板</span><span class='kv-val'>• <strong>高风险功能</strong>：禁止直接上线，扩充 Test 集或拉高 TPR 把区间压窄到 <code>[0.85, 0.89]</code> 再发；<br>• <strong>低风险功能</strong>（81% 可接受）：可先灰度上线并持续监控。</span></div></div>",
+          "point": "绝不能只拿着「87% 达标了」单个点估计报喜。把 95% 置信区间下界与业务可承受底线对齐，才是负责任的工程拍板。"
+        },
+        {
+          "name": "组级指标",
+          "sub": "多候选与时间窗多样",
+          "body": "<table class='mini-table'><thead><tr><th style='width:94px'>组级指标</th><th>计算与业务场景</th></tr></thead><tbody><tr><td><strong>Pass@k / Success@k</strong></td><td>前 k 个候选中<strong>至少 1 个</strong>过全部单测的题目占比（如代码 Pass@5）</td></tr><tr><td><strong>Precision@k / Recall@k</strong></td><td>前 k 正确占比 vs 召回占全相关比</td></tr><tr><td><strong>时间窗语义多样</strong></td><td><code>AvgSim = mean cos_sim(e_i, e_j)</code>（越低越多样）；配对集 P 须贴合业务（如穿搭只比过去 7 天）</td></tr></tbody></table>",
+          "point": "面对多候选或持续推荐，用 Pass@k 盯保底命中，并用贴合业务时间窗的语义相似度测多样性，别让全量均值藏住短期复读机。"
+        }
+      ],
+      "pitfalls": "① 裁判省略正反例；② 一份裁判塞进多项标准；③ 跳过人类对齐；④ few-shot 与测试集泄漏；⑤ 对齐后不每周复校；⑥ 忽视裁判随机性。",
+      "golden_quote": "裁判不必完美无瑕，<span class='hl'>但它的每一次偏见与误差都必须被量出来、校回去、框进置信区间里。</span>"
+    }
+  ]
+}
